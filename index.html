@@ -31,7 +31,9 @@
         <p>Explore public study records from ClinicalTrials.gov.</p>
         <form method="get">
             <label for="condition">Condition</label>
-            <input id="condition" name="condition" value="{{ condition }}" required>
+            <input id="condition" name="condition" value="{{ condition }}">
+            <label for="intervention">Intervention</label>
+            <input id="intervention" name="intervention" value="{{ intervention }}">
             <button type="submit">Search trials</button>
         </form>
         {% if error %}
@@ -50,7 +52,7 @@
             </ul>
         </section>
         {% elif trials is not none %}
-        <p role="status">No trials matched your condition.</p>
+        <p role="status">No trials matched your search.</p>
         {% endif %}
     </main>
 </body>
