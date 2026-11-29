@@ -10,11 +10,12 @@ app = Flask(__name__, template_folder=".")
 def home():
     condition = request.args.get("condition", "").strip()
     intervention = request.args.get("intervention", "").strip()
+    location = request.args.get("location", "").strip()
     trials = None
     error = None
-    if condition or intervention:
+    if condition or intervention or location:
         try:
-            trials = search_by_condition(condition, intervention=intervention)
+            trials = search_by_condition(condition, intervention=intervention, location=location)
         except (OSError, ValueError, KeyError, TypeError):
             error = "ClinicalTrials.gov results are unavailable. Try again."
-    return render_template("index.html", condition=condition, intervention=intervention, trials=trials, error=error)
+    return render_template("index.html", condition=condition, intervention=intervention, location=location, trials=trials, error=error)
