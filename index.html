@@ -36,13 +36,12 @@
             <input id="intervention" name="intervention" value="{{ intervention }}">
             <label for="location">Study location</label>
             <input id="location" name="location" value="{{ location }}">
-            <label for="status">Overall study status</label>
-            <select name="status" id="status">
-                <option value="">Any status</option>
+            <fieldset>
+                <legend>Overall study status</legend>
                 {% for value, label in [("RECRUITING", "Recruiting"), ("NOT_YET_RECRUITING", "Not yet recruiting"), ("ACTIVE_NOT_RECRUITING", "Active, not recruiting"), ("COMPLETED", "Completed")] %}
-                <option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ label }}</option>
+                <label><input type="checkbox" name="status" value="{{ value }}"{% if value in statuses %} checked{% endif %}> {{ label }}</label>
                 {% endfor %}
-            </select>
+            </fieldset>
             <button type="submit">Search trials</button>
         </form>
         {% if error %}
