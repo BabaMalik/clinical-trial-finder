@@ -42,6 +42,8 @@
                 <label><input type="checkbox" name="status" value="{{ value }}"{% if value in statuses %} checked{% endif %}> {{ label }}</label>
                 {% endfor %}
             </fieldset>
+            <label for="limit">Results per page</label>
+            <input id="limit" name="limit" type="number" min="1" max="100" value="{{ limit }}">
             <button type="submit">Search trials</button>
         </form>
         {% if error %}
