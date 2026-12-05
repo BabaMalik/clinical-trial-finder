@@ -35,7 +35,10 @@ def fetch_study_page(condition=None, *, intervention=None, location=None, status
 def search_by_condition(condition, *, intervention=None, location=None, status=None, limit=10):
     """Return display fields for the first page of matching studies."""
     trials = []
-    for study in fetch_study_page(condition, intervention=intervention, location=location, status=status, limit=limit)["studies"]:
+    page = fetch_study_page(
+        condition, intervention=intervention, location=location, status=status, limit=limit
+    )
+    for study in page["studies"][:limit]:
         protocol = study["protocolSection"]
         identity = protocol["identificationModule"]
         nct_id = identity["nctId"]
