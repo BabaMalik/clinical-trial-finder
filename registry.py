@@ -7,8 +7,8 @@ from urllib.request import Request, urlopen
 STUDIES_URL = "https://clinicaltrials.gov/api/v2/studies"
 
 
-def fetch_studies(condition=None, *, intervention=None, location=None, status=None, limit=10):
-    """Return the raw JSON bytes for the first page of study records."""
+def fetch_studies(condition=None, *, intervention=None, location=None, status=None, limit=10, page_token=None):
+    """Return the raw JSON bytes for the requested page of study records."""
     params = {"format": "json", "pageSize": limit}
     if condition:
         params["query.cond"] = condition
@@ -18,15 +18,17 @@ def fetch_studies(condition=None, *, intervention=None, location=None, status=No
         params["query.locn"] = location
     if status:
         params["filter.overallStatus"] = status
+    if page_token:
+        params["pageToken"] = page_token
     query = urlencode(params)
     request = Request(f"{STUDIES_URL}?{query}", headers={"Accept": "application/json"})
     with urlopen(request, timeout=15) as response:
         return response.read()
 
 
-def fetch_study_page(condition=None, *, intervention=None, location=None, status=None, limit=10):
-    """Return the decoded first page, including any pagination token."""
-    page = json.loads(fetch_studies(condition, intervention=intervention, location=location, status=status, limit=limit))
+def fetch_study_page(condition=None, *, intervention=None, location=None, status=None, limit=10, page_token=None):
+    """Return the decoded requested page, including any pagination token."""
+    page = json.loads(fetch_studies(condition, intervention=intervention, location=location, status=status, limit=limit, page_token=page_token))
     if not isinstance(page, dict) or not isinstance(page.get("studies"), list):
         raise ValueError("Expected a ClinicalTrials.gov response with a studies list.")
     return page
