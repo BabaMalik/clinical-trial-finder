@@ -36,10 +36,21 @@ def fetch_study_page(condition=None, *, intervention=None, location=None, status
 
 def search_by_condition(condition, *, intervention=None, location=None, status=None, limit=10):
     """Return display fields for the first page of matching studies."""
-    trials = []
-    page = fetch_study_page(
+    trials, _ = search_trial_page(
         condition, intervention=intervention, location=location, status=status, limit=limit
     )
+    return trials
+
+
+def search_trial_page(
+    condition=None, *, intervention=None, location=None, status=None, limit=10, page_token=None
+):
+    """Return display-ready trials and the token for the next page, if available."""
+    page = fetch_study_page(
+        condition, intervention=intervention, location=location, status=status,
+        limit=limit, page_token=page_token,
+    )
+    trials = []
     for study in page["studies"][:limit]:
         protocol = study["protocolSection"]
         identity = protocol["identificationModule"]
@@ -50,4 +61,4 @@ def search_by_condition(condition, *, intervention=None, location=None, status=N
             "status": protocol["statusModule"]["overallStatus"],
             "url": f"https://clinicaltrials.gov/study/{nct_id}",
         })
-    return trials
+    return trials, page.get("nextPageToken")
