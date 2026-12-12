@@ -1,7 +1,7 @@
 """Browser entry point for Clinical Trial Finder."""
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, url_for
 
-from registry import search_by_condition
+from registry import search_trial_page
 
 app = Flask(__name__, template_folder=".")
 
@@ -19,9 +19,17 @@ def home():
     limit = max(1, min(100, limit))
     trials = None
     error = None
+    next_url = None
+    first_url = None
+    page_token = request.args.get("page_token")
     if condition or intervention or location or statuses:
         try:
-            trials = search_by_condition(condition, intervention=intervention, location=location, status=','.join(statuses), limit=limit)
+            trials, next_token = search_trial_page(condition, intervention=intervention, location=location, status=','.join(statuses), limit=limit, page_token=page_token)
+            filters = dict(condition=condition, intervention=intervention, location=location, status=statuses, limit=limit)
+            if next_token:
+                next_url = url_for('home', **filters, page_token=next_token)
+            if page_token:
+                first_url = url_for('home', **filters)
         except (OSError, ValueError, KeyError, TypeError):
             error = "ClinicalTrials.gov results are unavailable. Try again."
-    return render_template("index.html", condition=condition, intervention=intervention, location=location, statuses=statuses, limit=limit, trials=trials, error=error)
+    return render_template("index.html", condition=condition, intervention=intervention, location=location, statuses=statuses, limit=limit, trials=trials, error=error, next_url=next_url, first_url=first_url)
