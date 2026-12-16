@@ -18,6 +18,9 @@
             padding: clamp(1rem, 5vw, 3rem);
         }
 
+        input { max-width: 100%; box-sizing: border-box; }
+        nav a { display: inline-block; margin: 1rem 1rem 0 0; }
+
         h1 {
             margin: 0;
             font-size: clamp(2rem, 6vw, 3rem);
@@ -29,7 +32,7 @@
     <main>
         <h1>Clinical Trial Finder</h1>
         <p>Explore public study records from ClinicalTrials.gov.</p>
-        <form method="get">
+        <form method="get" action="{{ url_for('home') }}">
             <label for="condition">Condition</label>
             <input id="condition" name="condition" value="{{ condition }}">
             <label for="intervention">Intervention</label>
@@ -63,6 +66,12 @@
         </section>
         {% elif trials is not none %}
         <p role="status">No trials matched your search.</p>
+        {% endif %}
+        {% if next_url or first_url %}
+        <nav aria-label="Search result pages">
+            {% if first_url %}<a href="{{ first_url }}">First page</a>{% endif %}
+            {% if next_url %}<a href="{{ next_url }}" rel="next">Next page</a>{% endif %}
+        </nav>
         {% endif %}
     </main>
 </body>

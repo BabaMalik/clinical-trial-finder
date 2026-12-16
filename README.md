@@ -1,18 +1,37 @@
 # Clinical Trial Finder
 
-A Python web app for searching public study records from [ClinicalTrials.gov](https://clinicaltrials.gov/data-api/api).
+A Python and Flask web app for exploring public ClinicalTrials.gov study records.
 
-The app will let users search by condition, intervention, study location, and overall recruiting status. Users will be able to read explanations of each filter and save named searches for later.
+## Current capabilities
+
+Search by condition, intervention, study location, and overall status. Choose 1–100 results per page, follow trial links, and browse additional results using Next page. First page returns to the beginning. Submitting the search form resets pagination while keeping the selected filters.
+
+API failures display a retry message. Search results describe public studies and do not determine individual eligibility.
 
 ## Run locally
 
-Install dependencies with Python 3.10 or newer, then start Flask.
+Use Python 3.10 or newer.
 
-    python -m pip install -r requirements.txt
-    python -m flask --app app run
+```sh
+python -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m flask --app app run
+```
 
-Open [the local app](http://127.0.0.1:5000/) in your browser.
+Open http://127.0.0.1:5000/.
 
-## Development status
+## Tests
 
-Increment 02 adds the Flask entry point and verifies that the browser can load the app. Search and saved searches are planned for later increments.
+```sh
+.venv/bin/python -m unittest -v
+```
+
+The automated tests use mocked registry responses. Also check the running app against the live registry, including search, Next page, First page, and submitting revised filters. Verify the layout at desktop and mobile sizes and record results in the progress document.
+
+## Latest verification — December 14, 2026
+
+All five backend unittest tests passed with mocked registry responses. Live ClinicalTrials.gov smoke checks passed in Chromium at 390px and 1280px widths: results, Next page, First page, and pagination reset on resubmission. No horizontal overflow was detected in the checked layouts. This does not replace full accessibility or device testing.
+
+## Development plan
+
+Named saved searches, filter explanations, interface improvements, broader regression coverage, and CI remain planned. See [project progress](docs/PROJECT_PROGRESS.md) for implementation and verification status.
