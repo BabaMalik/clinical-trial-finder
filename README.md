@@ -51,4 +51,4 @@ All eight backend tests passed with mocked responses, including HTTP rate limits
 
 ## Development plan
 
-A GitHub Actions workflow runs backend tests and mocked Chromium checks on pushes and pull requests. Its hosted run is unverified because publication is blocked by GitHub write permissions. Full accessibility/device review and final acceptance verification remain planned. See [project progress](docs/PROJECT_PROGRESS.md) for implementation and verification status.
+A GitHub Actions workflow runs backend tests and mocked Chromium checks on pushes and pull requests. The first hosted backend/browser run passed; checks for subsequent documentation commits are tracked in [PR #2](https://github.com/BabaMalik/clinical-trial-finder/pull/2). Full accessibility/device review and final acceptance verification remain planned. See [project progress](docs/PROJECT_PROGRESS.md) for implementation and verification status.
