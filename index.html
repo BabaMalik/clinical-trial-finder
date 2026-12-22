@@ -18,7 +18,21 @@
             padding: clamp(1rem, 5vw, 3rem);
         }
 
-        input { max-width: 100%; box-sizing: border-box; }
+        * { box-sizing: border-box; }
+        input { max-width: 100%; }
+        input:not([type="checkbox"]) { display: block; width: 100%; padding: .65rem; margin: .3rem 0; font: inherit; }
+        button { padding: .65rem 1rem; font: inherit; min-height: 44px; cursor: pointer; }
+        a, button, input { outline-offset: 3px; }
+        :focus-visible { outline: 3px solid #075985; }
+        fieldset { min-width: 0; margin: 1rem 0; }
+        fieldset label { display: block; padding: .4rem 0; }
+        .help { margin: .25rem 0 1rem; color: #334155; }
+        section li { overflow-wrap: anywhere; }
+        #search-form > label { font-weight: 600; }
+        .skip-link { position: absolute; left: -10000px; }
+        .skip-link:focus { position: static; display: block; padding: 1rem; }
+
+        #saved-searches li { overflow-wrap: anywhere; margin-block: .5rem; }
         nav a { display: inline-block; margin: 1rem 1rem 0 0; }
 
         h1 {
@@ -29,28 +43,45 @@
     </style>
 </head>
 <body>
-    <main>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <main id="main-content" tabindex="-1">
         <h1>Clinical Trial Finder</h1>
         <p>Explore public study records from ClinicalTrials.gov.</p>
-        <form method="get" action="{{ url_for('home') }}">
+        <form id="search-form" method="get" action="{{ url_for('home') }}">
             <label for="condition">Condition</label>
-            <input id="condition" name="condition" value="{{ condition }}">
+            <input id="condition" maxlength="2000" name="condition" aria-describedby="condition-help" value="{{ condition }}">
+            <p id="condition-help" class="help">A disease or health condition, such as diabetes. Leave blank to search by other filters.</p>
             <label for="intervention">Intervention</label>
-            <input id="intervention" name="intervention" value="{{ intervention }}">
+            <input id="intervention" maxlength="2000" name="intervention" aria-describedby="intervention-help" value="{{ intervention }}">
+            <p id="intervention-help" class="help">A treatment, medicine, procedure, or other intervention, such as insulin.</p>
             <label for="location">Study location</label>
-            <input id="location" name="location" value="{{ location }}">
-            <fieldset>
+            <input id="location" maxlength="2000" name="location" aria-describedby="location-help" value="{{ location }}">
+            <p id="location-help" class="help">A study location, such as a city or country. This searches study records, not distance from you.</p>
+            <fieldset aria-describedby="status-help">
                 <legend>Overall study status</legend>
+                <p id="status-help" class="help">Choose any matching status. Recruiting studies are seeking participants; not yet recruiting studies have not started enrollment. Active, not recruiting studies are ongoing but closed to new participants. Completed studies have finished. No selection includes all statuses.</p>
                 {% for value, label in [("RECRUITING", "Recruiting"), ("NOT_YET_RECRUITING", "Not yet recruiting"), ("ACTIVE_NOT_RECRUITING", "Active, not recruiting"), ("COMPLETED", "Completed")] %}
                 <label><input type="checkbox" name="status" value="{{ value }}"{% if value in statuses %} checked{% endif %}> {{ label }}</label>
                 {% endfor %}
             </fieldset>
             <label for="limit">Results per page</label>
-            <input id="limit" name="limit" type="number" min="1" max="100" value="{{ limit }}">
+            <input id="limit" name="limit" type="number" min="1" max="100" value="{{ limit }}" aria-describedby="limit-help">
+            <p id="limit-help" class="help">Show 1–100 records per page. Use Next page to see more results.</p>
             <button type="submit">Search trials</button>
         </form>
+        <section id="saved-searches" aria-labelledby="saved-title" hidden>
+            <h2 id="saved-title">Saved searches</h2>
+            <p>Save the filters above on this browser. Select a name to restore them from the first page. Clearing browser data removes saved searches.</p>
+            <label for="search-name">Search name</label>
+            <input id="search-name" maxlength="80" autocomplete="off">
+            <button id="save-search" type="button">Save search</button>
+            <p role="status" aria-live="polite"></p>
+            <ul></ul>
+        </section>
+        <noscript><p>Enable JavaScript to save searches on this browser.</p></noscript>
+        <p>Study records do not determine your eligibility. Contact the study team to discuss participation.</p>
         {% if error %}
-        <p role="alert">{{ error }}</p>
+        <p role="alert">{{ error }} Your filters are still shown above; submit Search trials to retry.</p>
         {% endif %}
         {% if trials %}
         <section aria-labelledby="results-title">
@@ -65,7 +96,7 @@
             </ul>
         </section>
         {% elif trials is not none %}
-        <p role="status">No trials matched your search.</p>
+        <p role="status">No trials matched your search. Try a broader condition, remove the location, or select fewer filters.</p>
         {% endif %}
         {% if next_url or first_url %}
         <nav aria-label="Search result pages">
@@ -74,5 +105,6 @@
         </nav>
         {% endif %}
     </main>
+    <script src="{{ url_for('static', filename='saved-searches.js') }}" defer></script>
 </body>
 </html>

@@ -22,7 +22,12 @@ def home():
     next_url = None
     first_url = None
     page_token = request.args.get("page_token")
-    if condition or intervention or location or statuses:
+    if any(len(value) > 2000 or any(ord(char) < 32 for char in value)
+           for value in (condition, intervention, location)):
+        error = "Search filters must be at most 2,000 characters and contain no control characters."
+    elif page_token and (len(page_token) > 4096 or any(ord(char) < 32 for char in page_token)):
+        error = "This page link is invalid. Submit Search trials to restart from the first page."
+    elif condition or intervention or location or statuses:
         try:
             trials, next_token = search_trial_page(condition, intervention=intervention, location=location, status=','.join(statuses), limit=limit, page_token=page_token)
             filters = dict(condition=condition, intervention=intervention, location=location, status=statuses, limit=limit)
