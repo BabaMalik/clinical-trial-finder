@@ -25,7 +25,7 @@ class PaginationTests(unittest.TestCase):
         self.assertEqual(parse_qs(urlsplit(fetch.call_args.args[0].full_url).query)['pageToken'], ['a+/='])
         self.assertNotIn(b'rel="next"', response.data)
         self.assertIn(b'First page', response.data)
-        self.assertIn(b'<form method="get" action="/">', response.data)
+        self.assertIn(b'<form id="search-form" method="get" action="/">', response.data)
         self.assertNotIn(b'name="page_token"', response.data)
 
     def test_failure_has_alert_and_no_next_link(self):
